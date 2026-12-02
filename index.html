@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reAIdy · AI Readiness Check</title>
+<meta name="theme-color" content="#ffe600"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style id="css">
+/* VOICE: calm, exact field tool for an MSP engineer at a client's desk
+   IDEA: a printed site-survey clipboard sheet, one row per control, ticked in ink
+   PICTURE: the live score block and four area meters, then the checklist itself
+   COLOUR and TYPE: white, black, concrete planes, safety yellow only on the score; Hanken Grotesk
+   LAYOUT: top bar with client picker, score band, numbered steps; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ededea);--plane:light-dark(#d8d8d4,#2b2b29);--soft:light-dark(#f1f1ee,#232322);--line:light-dark(#c9c9c4,#3c3c39);--mut:light-dark(#5b5b57,#a3a39d);--yel:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.4vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);padding-top:max(10px,env(safe-area-inset-top))}
+.bar{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-weight:700;margin-right:auto;font-size:17px}
+select,input,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+textarea{width:100%;min-height:64px;resize:vertical}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+nav{display:flex;gap:4px}nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;min-height:44px}nav a.on{background:var(--plane);font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:stretch}
+.score{background:var(--yel);color:#111;border-radius:4px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
+.score b{font-size:clamp(64px,10vw,104px);line-height:1;font-weight:700;letter-spacing:-.03em}.score small{font-size:14px}
+.verdict{font-size:20px;font-weight:700;line-height:1.2;margin:8px 0 0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance}.meta{color:var(--mut);font-size:14px;margin:0 0 18px}
+.meters{display:grid;gap:12px}.m{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.trk{height:14px;background:var(--plane);border-radius:2px;overflow:hidden}.trk i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.m span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.step{border-top:2px solid var(--ink);padding:18px 0 8px}.sh{display:flex;gap:14px;align-items:baseline}.num{font-size:32px;font-weight:700;line-height:1;width:1.6em;flex:none}
+.sh h2{font-size:21px;margin:0;line-height:1.2}.area{color:var(--mut);font-size:14px}.hint{background:var(--soft);padding:10px 12px;border-radius:4px;font-size:15px;margin:10px 0 0 calc(1.6em * 2 + 14px)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line);margin-left:calc(1.6em * 2 + 14px)}
+.it p{margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-radius:3px;margin-right:8px;white-space:nowrap;vertical-align:1px}
+.H{background:var(--ink);color:var(--bg)}.M{border:1px solid var(--ink)}.L{color:var(--mut);border:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;align-self:start}.seg button{border:0;border-radius:0;padding:0 11px;font-size:14px;background:transparent;min-width:44px}
+.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+details{grid-column:1/-1;font-size:15px}summary{cursor:pointer;color:var(--mut);min-height:32px}details p{margin:6px 0}
+.done p.t{text-decoration:line-through;text-decoration-color:var(--mut);color:var(--mut)}
+.panel{background:var(--soft);border-radius:4px;padding:16px;margin:12px 0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row input{flex:1 1 180px}
+.st{font-size:13px;color:var(--mut)}.small{font-size:14px;color:var(--mut)}
+.find{border-top:1px solid var(--line);padding:12px 0}.find h3{font-size:17px;margin:0 0 4px}.find p{margin:2px 0;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{border:1px solid var(--line);border-radius:4px;padding:18px}.card h2{margin:0 0 8px;font-size:21px}
+ol.how{padding-left:1.2em}ol.how li{margin:4px 0}
+@media(max-width:760px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.it,.hint{margin-left:0}.it{grid-template-columns:minmax(0,1fr)}.score{min-height:0}.brand{width:100%}}
+@media(prefers-reduced-motion:reduce){.trk i{transition:none}}
+@media print{header,.noprint{display:none}}
+</style></head><body>
+<div id="root"><p class="band">Loading the checklist…</p></div>
+<script type="application/json" id="state">{"v": 1, "savedAt": 0, "current": "c1", "clients": [{"id": "c1", "name": "Harbor Dental (sample)", "users": "15", "license": "Microsoft 365 Business Premium", "date": "2026-12-01", "items": {"1a": {"s": "done", "n": ""}, "1b": {"s": "done", "n": ""}, "1c": {"s": "partial", "n": "5 global admins today; plan to cut to 2."}, "2a": {"s": "done", "n": "38 Anyone links found, mostly in Marketing."}, "2b": {"s": "todo", "n": ""}, "3a": {"s": "done", "n": ""}, "ag1": {"s": "partial", "n": "Front desk connected a scheduling agent to the shared mailbox; nobody owns it."}}, "notes": "Sample record so the app opens mid-use. Delete it once you add a real client.", "platform": "m365", "tools": "Microsoft 365 Copilot, ChatGPT Team"}]}</script>
+<script id="app">
+{
+const DEF=[
+{t:'Lock down sign-ins',a:'id',items:[
+['1a','H',{m:['MFA for every user through Conditional Access (or security defaults if there is no Premium)','A stolen password alone opens the account, and any AI assistant then answers with everything that user can see.','Create a Conditional Access policy requiring MFA for all users; exclude only break-glass accounts.'],
+ g:['2-Step Verification enforced for every user','A stolen password alone opens the account, and any AI assistant then answers with everything that user can see.','Admin console → Security → Authentication → 2-step verification: enforce it, with a short enrollment period for new users.']}],
+['1b','H',{m:['Legacy authentication blocked','Old protocols skip MFA entirely, so attackers use them to get around it.','Add a Conditional Access policy that blocks legacy authentication clients.'],
+ g:['App passwords and older sign-in methods not in use','Sign-ins that bypass 2-Step Verification undo it.','Review app password use in the Admin console, remove what is not needed, and prefer apps that use OAuth sign-in.']}],
+['1c','H',{m:['2–4 global admins, each using a separate admin account','Every extra global admin is another key to the whole tenant.','Remove the extra global admins, give people narrower roles, and use separate admin accounts with no mailbox.'],
+ g:['2–4 super admins, each using a separate admin account','Every extra super admin is another key to the whole domain.','Remove super admin from everyday accounts and give people narrower admin roles.']}],
+['1d','M',{m:['Stale guests and disabled users removed','Old guests and ex-staff keep access that AI tools will honour.','Review guests and disabled accounts in Entra ID; remove what is no longer needed.'],
+ g:['Departed users suspended or deleted, their files transferred','Ex-staff accounts and their shares keep access that AI tools will honour.','Suspend or delete departed users and transfer their Drive files to a manager.']}]]},
+{t:'Find the oversharing',a:'access',hint:{m:'SharePoint admin center → Reports → Data access governance. Needs at least one Copilot license in the tenant.',g:'Use the Drive audit log, or the security investigation tool on editions that include it. Gemini works from each user\'s own Drive access.'},items:[
+['2a','H',{m:['"Anyone with the link" sharing links reviewed','Anyone links can be opened by people outside the company, and assistants surface their contents to staff.','Run the sharing-links report; remove links that are not needed or set them to expire.'],
+ g:['Files shared with "Anyone with the link" reviewed','Anyone holding the link can open these files, including people outside the company.','Find them in the Drive audit log or investigation tool; restrict links that are not needed.']}],
+['2b','H',{m:['Sites shared with "Everyone except external users" reviewed','Every employee can read these sites, so an assistant can quote them to anyone.','Run the report; remove the company-wide group from sites that hold sensitive data.'],
+ g:['Files and folders shared with the whole organization reviewed','Every employee can open them, so an assistant can quote them to anyone.','Find files shared with the domain and narrow them to the people who need them.']}],
+['2c','M',{m:['Sites and files with broken permission inheritance reviewed','One-off permissions are hard to see and often grant more than intended.','Review the permission-state report and reset inheritance where it is not needed.'],
+ g:['Shared drives with broad membership reviewed','Every member of a shared drive can see all its files.','Review each shared drive\'s members; remove groups that are too broad.']}],
+['2d','M',{m:['Widely shared OneDrives reviewed','Personal OneDrives often hold HR, salary and client files shared too broadly.','Check the report for OneDrives with many shares and work with their owners.'],
+ g:['Widely shared My Drive folders reviewed','Personal Drives often hold HR, salary and client files shared too broadly.','Find My Drive folders with many shares and work with their owners.']}]]},
+{t:'Tighten sharing defaults',a:'access',items:[
+['3a','M',{m:['Default link type set to "Specific people"','Wider defaults create new oversharing every day.','SharePoint admin center → Policies → Sharing → default link type: Specific people.'],
+ g:['Default link sharing set to Restricted (only people added)','Wider defaults create new oversharing every day.','Admin console → Apps → Google Workspace → Drive and Docs → Sharing settings.']}],
+['3b','M',{m:['Expiry on "Anyone" links, or Anyone links turned off','Links that never expire stay open long after they are needed.','Set an expiry (for example 30 days) or turn Anyone links off.'],
+ g:['Sharing outside the organization limited, with a warning','Unrestricted outside sharing lets staff share with any address.','In Drive sharing settings, limit outside sharing to allowed domains or turn on the warning.']}],
+['3c','M',{m:['External sharing limited to existing guests where the business allows it','Open external sharing lets staff share with any address.','Set external sharing to "Existing guests" unless the client needs more.'],
+ g:['Access expiration set when sharing with outside people','Access granted for one project often lasts forever.','Set expiration dates on access for outside collaborators.']}]]},
+{t:'Fix the worst sites and drives first',a:'access',items:[
+['4a','M',{m:['Site access reviews run with site owners','Owners know who should have access; IT usually does not.','Start site access reviews from the data access governance reports.'],
+ g:['Owners of sensitive shared drives confirm who has access','Owners know who should have access; IT usually does not.','Ask each owner to confirm members and remove extras.']}],
+['4b','H',{m:['Company-wide groups removed from sensitive sites','HR, finance and legal sites open to everyone are the classic AI leak.','Remove "Everyone" and "Everyone except external users" from those sites.'],
+ g:['Organization-wide sharing removed from HR, finance, legal and client folders','Folders open to everyone are the classic AI leak.','Narrow sharing on those folders to named people or groups.']}],
+['4c','H',{m:['Sites that cannot be cleaned quickly hidden from Copilot (restricted content discovery)','Some sites will take weeks to fix; until then Copilot should not search them.','Turn on restricted content discovery for those sites.'],
+ g:['Sensitive files that cannot be cleaned quickly moved to a restricted shared drive','Some folders will take weeks to fix; until then, limit who can reach them.','Create a shared drive with only the people who need it and move the files there.']}]]},
+{t:'Label sensitive data',a:'prot',items:[
+['5a','M',{m:['3–4 sensitivity labels published (Public, Internal, Confidential, Highly confidential)','Without labels nothing tells AI tools or DLP what is sensitive.','Create and publish the labels in Microsoft Purview.'],
+ g:['Drive labels set up for sensitive data (for example Internal, Confidential)','Without labels nothing tells AI tools or DLP what is sensitive.','Create Drive labels in the Admin console. Availability depends on your edition.']}],
+['5b','M',{a:['Labels applied to HR, finance, legal and client files first','Labels only help where they are applied.','Apply labels to those locations first. Automatic labeling usually needs a higher edition.']}]]},
+{t:'Add data loss prevention rules',a:'prot',items:[
+['6a','H',{m:['DLP blocks or warns on SSNs, card numbers and health data in email, SharePoint, OneDrive and Teams','Sensitive numbers can leave the company in one message or share.','Create DLP policies in Purview for those data types across all four locations.'],
+ g:['DLP rules block or warn on SSNs, card numbers and health data in Drive, Gmail and Chat','Sensitive numbers can leave the company in one message or share.','Admin console → Security → Data protection. DLP depends on your edition, so check yours.']}]]},
+{t:'Control which AI apps get company data',a:'ai',items:[
+['7a','H',{m:['Users cannot grant new apps access to company data without admin approval','One click on a consent screen can give an outside AI app access to mail and files.','Entra ID → Enterprise apps → Consent and permissions: turn off user consent and enable admin consent requests.'],
+ g:['Third-party apps cannot reach company data without admin approval','One click on a consent screen can give an outside AI app access to mail and files.','Admin console → Security → API controls → App access control: restrict apps that are not configured.']}],
+['7b','M',{m:['Existing app consents reviewed for AI tools','Apps approved in the past may still be reading company data.','Review enterprise apps and their permissions; remove the ones not approved.'],
+ g:['Existing connected apps reviewed for AI tools','Apps approved in the past may still be reading company data.','Review connected apps in API controls; remove the ones not approved.']}],
+['7c','M',{m:['Approved AI tools decided','Staff will use free AI sites if nothing is approved.','Agree the approved list. Full discovery of AI websites needs Defender for Cloud Apps, an add-on for most small tenants.'],
+ g:['Approved AI tools decided','Staff will use free AI sites if nothing is approved.','Agree the approved list and block the rest where your edition allows it.']}]]},
+{t:'Govern AI agents and connectors',a:'agent',hint:{a:'Agents do things, not only answer: they send, share, edit and buy. This step covers Copilot agents, Gemini, ChatGPT and Claude connectors, and custom agents built on APIs or MCP.'},items:[
+['ag1','H',{a:['Every AI agent and connector that touches company data is listed, with what it can read and do','You cannot secure access you do not know about, and staff often connect agents themselves.','List each assistant, agent and connector with its permissions and who set it up.']}],
+['ag2','H',{a:['Connectors use the least access needed: read-only, specific sites or folders, not everything','An agent with company-wide write access turns one mistake into a company-wide one.','Narrow each connector\'s scope; prefer read-only and per-site or per-folder access.']}],
+['ag3','H',{a:['Agent actions that send, share, delete or pay need a person\'s approval','A wrong or manipulated action cannot always be undone.','Turn on approval for those actions in each agent\'s settings, or remove the permission.']}],
+['ag4','H',{a:['Agents that read outside content (email, web pages, shared files) cannot act on it unattended','Hidden instructions in a document or email can steer an agent (prompt injection).','Keep such agents read-only, or require approval before any action after reading outside content.']}],
+['ag5','M',{a:['Each agent has a named owner, and its access is reviewed every quarter','Unowned agents keep access long after anyone remembers them.','Record an owner for each agent and add it to your access reviews.']}],
+['ag6','M',{a:['Agent activity is logged, and someone reviews it','Without logs you cannot tell what an agent did or saw.','Turn on audit logging for each AI tool where available and review it monthly.']}]]},
+{t:'Write the AI rules down',a:'ai',items:[
+['8a','M',{a:['One-page AI acceptable-use policy','Staff need to know which tools are approved, what data never goes into any AI, and which agents may act for them.','Write one page: approved tools, data that never goes into AI, rules for agents, who to ask.']}],
+['8b','L',{a:['Staff trained (about 20 minutes)','A policy nobody has read changes nothing.','Run a short session and record attendance.']}]]},
+{t:'Pilot with a small group',a:'ai',items:[
+['9a','L',{a:['New AI tools piloted with a small group first','A pilot finds oversharing before the whole office can trip over it.','Pick 3–5 users from different teams.']}],
+['9b','M',{m:['Audit logs checked for Copilot activity; pilot users report anything they should not have seen','Users seeing files they should not is the clearest sign of leftover oversharing.','Search the Purview audit log for Copilot interactions weekly during the pilot.'],
+ g:['Audit logs checked for AI activity; pilot users report anything they should not have seen','Users seeing files they should not is the clearest sign of leftover oversharing.','Use the Admin console audit and investigation tools weekly during the pilot.']}]]},
+{t:'Re-check every month',a:'ai',items:[
+['10a','M',{a:['Monthly re-check scheduled','New files, links, guests and agents appear constantly; oversharing comes back.','Book a monthly review and compare against last month.']}]]}];
+const PLAT={m365:'Microsoft 365',gws:'Google Workspace'};
+function steps(c){const k=c&&c.platform==='gws'?'g':'m';return DEF.map(s=>({t:s.t,a:s.a,hint:s.hint&&(s.hint.a||s.hint[k]),items:s.items.map(([id,sev,v])=>{const x=v.a||v[k];return x?[id,x[0],sev,x[1],x[2]]:null}).filter(Boolean)}))}
+const AREAS={id:'Identity',access:'Data access',prot:'Data protection',ai:'AI apps & policy',agent:'AI agents'},W={H:3,M:2,L:1},SEV={H:'High',M:'Medium',L:'Low'};
+const ST=[['done','Done'],['partial','Partial'],['todo','Open'],['na','N/A']];
+const SOLO=!(window.claude&&window.claude.use);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let S=JSON.parse($('state').textContent);
+try{const l=JSON.parse(localStorage.getItem('air-state')||'null');if(l&&l.savedAt>S.savedAt&&Array.isArray(l.clients))S=l}catch(e){}
+let art=null,dl=SOLO?{save:({filename,data,mimeType})=>new Promise(r=>{const u=URL.createObjectURL(new Blob([data],{type:mimeType}));const x=document.createElement('a');x.href=u;x.download=filename;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);r()})}:null,desk=null,timer=null,saveMsg='',pendingDel=false,showNew=!S.clients.length;
+const cur=()=>S.clients.find(c=>c.id===S.current)||S.clients[0];
+const stOf=(c,id)=>(c.items[id]||{}).s||'todo';
+function score(c,area){let g=0,t=0;for(const s of steps(c)){if(area&&s.a!==area)continue;for(const it of s.items){const st=stOf(c,it[0]);if(st==='na')continue;t+=W[it[2]];g+=W[it[2]]*(st==='done'?1:st==='partial'?.5:0)}}return t?Math.round(g/t*100):0}
+function open(c){const o=[];steps(c).forEach((s,i)=>s.items.forEach(it=>{const st=stOf(c,it[0]);if(st==='todo'||st==='partial')o.push({step:i+1,s,it,st})}));return o.sort((a,b)=>W[b.it[2]]-W[a.it[2]]||a.step-b.step)}
+function verdict(c){const hi=open(c).filter(f=>f.it[2]==='H').length,sc=score(c);return hi?`Not ready: ${hi} high-risk item${hi>1?'s':''} open`:sc<80?'Pilot-ready, with gaps to close':'Ready for an AI pilot'}
+function view(){const h=location.hash.slice(1);return['report','app'].includes(h)?h:'check'}
+function header(c){return `<header><div class="bar"><span class="brand">reAIdy</span>
+<nav>${[['check','Checklist'],['report','Report'],['app','Get the app']].map(([k,l])=>`<a href="#${k}" class="${view()===k?'on':''}">${l}</a>`).join('')}</nav>
+${S.clients.length?`<select id="pick" aria-label="Client">${S.clients.map(x=>`<option value="${esc(x.id)}"${x===c?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}
+<button id="newc">New client</button></div></header>`}
+function newForm(){return `<div class="panel" id="nf"><form id="nfo" class="row"><input id="nn" placeholder="Client office name" required aria-label="Client name"><input id="nu" placeholder="Users" inputmode="numeric" aria-label="Number of users" style="flex:0 1 100px"><select id="np" aria-label="Platform"><option value="m365">Microsoft 365</option><option value="gws">Google Workspace</option></select><input id="nt" placeholder="AI in use, e.g. Copilot, ChatGPT" aria-label="AI tools in use"><button class="pri">Add client</button>${S.clients.length?'<button type="button" id="nfx">Cancel</button>':''}</form><p class="small">Store findings and notes only. Never put passwords, keys or client data extracts in here.</p></div>`}
+function hero(c){return `<section class="band"><div class="wrap">${showNew?newForm():''}<div class="hero"><div class="score" aria-label="Readiness score"><small>Readiness score</small><b>${score(c)}</b><p class="verdict">${esc(verdict(c))}</p></div>
+<div><h1>${esc(c.name)}</h1><p class="meta">${esc(c.users||'?')} users · assessed ${esc(c.date)} <span class="st" id="sv">${esc(saveMsg)}</span></p><div class="row" style="margin:-6px 0 16px"><select id="cpf" aria-label="Platform">${Object.entries(PLAT).map(([k,l])=>`<option value="${k}"${(c.platform||'m365')===k?' selected':''}>${l}</option>`).join('')}</select><input id="ctl" value="${esc(c.tools)}" placeholder="AI in use, e.g. Copilot, ChatGPT" aria-label="AI tools in use"></div>
+<div class="meters">${Object.entries(AREAS).map(([k,l])=>{const v=score(c,k);return `<div class="m"><span>${l}</span><span class="trk"><i style="width:${v}%"></i></span><span>${v}%</span></div>`}).join('')}</div>
+<p class="small">Work in order: identity, then oversharing, then labels and DLP, then AI apps and agents. Licensing and admin menus change often, so confirm each feature in the admin console before promising it.</p></div></div></div></section>`}
+function checklist(c){return `<section class="band" style="padding-top:0"><div class="wrap">${steps(c).map((s,i)=>`<div class="step"><div class="sh"><span class="num">${i+1}</span><div><h2>${s.t}</h2><span class="area">${AREAS[s.a]}</span></div></div>${s.hint?`<p class="hint">${s.hint}</p>`:''}
+${s.items.map(it=>{const v=c.items[it[0]]||{},st=v.s||'todo';return `<div class="it ${st==='done'?'done':''}"><p class="t"><span class="tag ${it[2]}">${SEV[it[2]]}</span>${it[1]}</p>
+<div class="seg" role="group" aria-label="Status">${ST.map(([k,l])=>`<button data-i="${it[0]}" data-s="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
+<details${v.n?' open':''}><summary>Why it matters, how to fix, notes</summary><p><b>Why:</b> ${it[3]}</p><p><b>Fix:</b> ${it[4]}</p><textarea data-n="${it[0]}" aria-label="Notes for ${esc(it[0])}" placeholder="What you found">${esc(v.n)}</textarea></details></div>`}).join('')}</div>`).join('')}
+<div class="step"><h2>Assessment notes</h2><textarea id="gn" aria-label="Assessment notes">${esc(c.notes)}</textarea>
+<div class="row noprint" style="margin-top:12px"><button id="del">${pendingDel?'Tap again to delete this client':'Delete client'}</button></div></div></div></section>`}
+function reportText(c){const o=open(c);return `AI readiness report: ${c.name}\n${PLAT[c.platform]||PLAT.m365} · AI in use: ${c.tools||'not recorded'}\nAssessed ${c.date} · ${c.users||'?'} users\nScore ${score(c)}/100: ${verdict(c)}\n\n`+Object.entries(AREAS).map(([k,l])=>`${l}: ${score(c,k)}%`).join('\n')+`\n\nOpen items (${o.length})\n`+o.map(f=>`\n[${SEV[f.it[2]]}] Step ${f.step}: ${f.it[1]}${f.st==='partial'?' (partly done)':''}\n  Why: ${f.it[3]}\n  Fix: ${f.it[4]}${(c.items[f.it[0]]||{}).n?`\n  Found: ${c.items[f.it[0]].n}`:''}`).join('\n')+(c.notes?`\n\nNotes\n${c.notes}`:'')+`\n\nThis review reduces risk; it does not certify the organization as secure or compliant.`}
+function report(c){const o=open(c);return `<section class="band"><div class="wrap"><div class="row noprint" style="margin-bottom:16px"><button class="pri" id="cp">Copy report</button>${dl?'<button id="dh">Download report (.html)</button>':''}<span class="st" id="rs"></span></div>
+<div class="hero"><div class="score"><small>Readiness score</small><b>${score(c)}</b><p class="verdict">${esc(verdict(c))}</p></div><div><h1>${esc(c.name)}</h1><p class="meta">${esc(PLAT[c.platform]||PLAT.m365)} · ${esc(c.users||'?')} users · assessed ${esc(c.date)}${c.tools?` · AI in use: ${esc(c.tools)}`:''}</p>
+<div class="meters">${Object.entries(AREAS).map(([k,l])=>`<div class="m"><span>${l}</span><span class="trk"><i style="width:${score(c,k)}%"></i></span><span>${score(c,k)}%</span></div>`).join('')}</div></div></div>
+<h2 style="margin-top:32px">Open items, highest risk first (${o.length})</h2>${o.length?o.map(f=>`<div class="find"><h3><span class="tag ${f.it[2]}">${SEV[f.it[2]]}</span>${f.it[1]}${f.st==='partial'?' <span class="small">(partly done)</span>':''}</h3><p><b>Why it matters:</b> ${f.it[3]}</p><p><b>How to fix:</b> ${f.it[4]}</p>${(c.items[f.it[0]]||{}).n?`<p><b>Found:</b> ${esc(c.items[f.it[0]].n)}</p>`:''}</div>`).join(''):'<p>No open items.</p>'}
+${c.notes?`<h2>Notes</h2><p>${esc(c.notes)}</p>`:''}<p class="small">This review reduces risk; it does not certify the organization as secure or compliant.</p></div></section>`}
+function appView(){return `<section class="band"><div class="wrap"><h1>${SOLO?'Install it on any device':'Use it on Windows and iPhone'}</h1><p class="meta">${SOLO?'Windows, iPhone, iPad and Android, from one web app that also works offline.':'One app, the same client records on every device you open it from.'}</p><div class="cols">
+${SOLO?`<div class="card"><h2>Windows</h2><div id="inst"></div><ol class="how"><li>Open this page in Edge or Chrome.</li><li>Click the install icon in the address bar, or ⋯ → Apps → <b>Install this site as an app</b>.</li><li>It gets its own window, Start menu entry and taskbar icon, and works offline.</li></ol></div>
+<div class="card"><h2>iPhone, iPad and Android</h2><ol class="how"><li><b>iOS:</b> open in Safari, tap Share → <b>Add to Home Screen</b>.</li><li><b>Android:</b> open in Chrome, tap ⋮ → <b>Install app</b> (or Add to Home screen).</li><li>Records stay on the device you use. Use Backup to move them.</li></ol></div></div>`:`<div class="card"><h2>Windows</h2><div id="inst"></div><ol class="how"><li>Open this page in the Claude desktop app for Windows.</li><li>Choose <b>Install</b> (button here, or the artifact's menu).</li><li>It gets its own window, Start menu entry and taskbar icon.</li></ol></div>
+<div class="card"><h2>iPhone and iPad</h2><ol class="how"><li>Open this page in the Claude iOS app, signed in to the same account. It works there as is.</li><li>For a home-screen icon: open the link in Safari, tap Share → <b>Add to Home Screen</b>.</li></ol></div></div>`}
+<div class="panel"><h2 style="margin-top:0;font-size:19px">Backup</h2><p class="small">${SOLO?'Records are saved in this browser only.':`Ticks save to this app for everyone you share it with${art?'':' (on this device only right now)'}.`} Keep a backup before big changes.</p>
+<div class="row"><button id="cj">Copy backup</button>${dl?'<button id="dj">Download backup (.json)</button>':''}<label class="small">Restore from file <input type="file" id="ij" accept=".json,application/json"></label><span class="st" id="bs"></span></div></div></div></section>`}
+function render(){const c=cur();const y=scrollY;$('root').innerHTML=header(c)+(!c?`<section class="band"><div class="wrap">${newForm()}</div></section>`:view()==='report'?report(c):view()==='app'?appView():hero(c)+checklist(c));scrollTo(0,y);if(view()==='app')installBtn()}
+async function installBtn(){const el=$('inst');if(!el||!desk||!desk.install)return;try{const s=await desk.install.state();if(s==='available'){el.innerHTML='<button class="pri" id="ib">Install on this computer</button>';$('ib').onclick=()=>desk.install.request().catch(()=>{})}else if(s==='installed'&&desk.install.open){el.innerHTML='<button id="ob">Open the installed app</button>';$('ob').onclick=()=>desk.install.open()}}catch(e){}}
+function changed(rerender){S.savedAt=Date.now();try{localStorage.setItem('air-state',JSON.stringify(S))}catch(e){}if(rerender)render();clearTimeout(timer);timer=setTimeout(publish,2500)}
+function docHTML(){const css=$('css').textContent,app=$('app').textContent,E='<'+'/script>';return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>reAIdy · AI Readiness Check</title>\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">\n<style id="css">${css}</style></head><body>\n<div id="root"><p class="band">Loading the checklist…</p></div>\n<script type="application/json" id="state">${JSON.stringify(S).replace(/</g,'\\u003c')}${E}\n<script id="app">${app}${E}\n</body></html>`}
+async function publish(){if(!art)return;const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.id==='ctl')){clearTimeout(timer);timer=setTimeout(publish,2500);return}
+try{await art.publish(docHTML());saveMsg='Saved'}catch(e){saveMsg=(e&&(e.code==='not_granted'||e.code==='not_writer'))?'View only: saved on this device':(e&&e.code==='conflict')?'':'Saved on this device'}const sv=$('sv');if(sv)sv.textContent=saveMsg}
+function save(name,data,type,st){if(!dl)return;dl.save({filename:name,data,mimeType:type}).then(()=>{$(st).textContent='Saved'},()=>{$(st).textContent='Not saved'})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cur();
+if(b.dataset.i){c.items[b.dataset.i]={...(c.items[b.dataset.i]||{n:''}),s:b.dataset.s};changed(true)}
+else if(b.id==='newc'){showNew=true;if(view()!=='check')location.hash='check';render();$('nn')?.focus()}
+else if(b.id==='nfx'){showNew=false;render()}
+else if(b.id==='del'){if(!pendingDel){pendingDel=true;render();return}S.clients=S.clients.filter(x=>x!==c);S.current=S.clients[0]?.id;pendingDel=false;showNew=!S.clients.length;changed(true)}
+else if(b.id==='cp'){navigator.clipboard.writeText(reportText(c)).then(()=>$('rs').textContent='Copied',()=>$('rs').textContent='Copy blocked: select the text instead')}
+else if(b.id==='dh'){const body=report(c).replace(/<div class="row noprint"[\s\S]*?<\/div>/,'');save(c.name.replace(/[^\w-]+/g,'_')+'_readiness.html',`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(c.name)} readiness</title><style>${$('css').textContent}</style></head><body>${body}</body></html>`,'text/html','rs')}
+else if(b.id==='cj'){navigator.clipboard.writeText(JSON.stringify(S,null,1)).then(()=>$('bs').textContent='Copied',()=>$('bs').textContent='Copy blocked')}
+else if(b.id==='dj'){save('ai-readiness-backup.json',JSON.stringify(S,null,1),'application/json','bs')}});
+document.addEventListener('submit',e=>{if(e.target.id!=='nfo')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;const id='c'+Date.now().toString(36);S.clients.push({id,name:n,users:$('nu').value.trim(),platform:$('np').value,tools:$('nt').value.trim(),license:'',date:new Date().toISOString().slice(0,10),items:{},notes:''});S.current=id;showNew=false;changed(true)});
+document.addEventListener('input',e=>{const t=e.target,c=cur();if(t.dataset.n){c.items[t.dataset.n]={...(c.items[t.dataset.n]||{s:'todo'}),n:t.value};changed(false)}else if(t.id==='gn'){c.notes=t.value;changed(false)}else if(t.id==='ctl'){c.tools=t.value;changed(false)}});
+document.addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA'||e.target.id==='ctl'){clearTimeout(timer);timer=setTimeout(publish,1200)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='pick'){S.current=t.value;pendingDel=false;changed(true)}
+else if(t.id==='cpf'){c.platform=t.value;changed(true)}
+else if(t.id==='ij'&&t.files[0]){t.files[0].text().then(x=>{const d=JSON.parse(x);if(!Array.isArray(d.clients))throw 0;const ids=new Set(S.clients.map(c=>c.id));d.clients.forEach(c=>{if(c&&c.id&&c.name&&typeof c.items==='object'){if(ids.has(c.id))S.clients=S.clients.filter(o=>o.id!==c.id);S.clients.push({id:String(c.id),name:String(c.name),users:String(c.users||''),platform:c.platform==='gws'?'gws':'m365',tools:String(c.tools||''),license:String(c.license||''),date:String(c.date||''),items:c.items,notes:String(c.notes||'')})}});S.current=S.clients[0]?.id;changed(true);$('bs').textContent='Restored'}).catch(()=>{$('bs').textContent='That file is not a backup from this app'})}});
+addEventListener('hashchange',()=>{pendingDel=false;render();scrollTo(0,0)});
+render();
+if(SOLO&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(window.claude&&claude.use){claude.use('artifact').then(a=>{art=a;if(view()==='app')render()});claude.use('downloads').then(d=>{dl=d;if(view()!=='check')render()});claude.use('desktop').then(d=>{desk=d;if(view()==='app')installBtn()})}
+}
+</script>
+</body></html>

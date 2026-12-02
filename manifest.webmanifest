@@ -1,0 +1,15 @@
+{
+  "name": "reAIdy · AI Readiness Check",
+  "short_name": "reAIdy",
+  "description": "Check whether a small Microsoft 365 or Google Workspace office is safe to switch on AI assistants and agents, then produce a client report.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffe600",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
